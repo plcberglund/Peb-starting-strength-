@@ -3,7 +3,7 @@
 
 export const LIFTS = {
   squat: { name: 'Knäböj', sets: 3, reps: 5, inc: 2.5, start: 40, barWarmup: true },
-  press: { name: 'Press', sets: 3, reps: 5, inc: 2.5, start: 25, barWarmup: true },
+  press: { name: 'Militärpress', sets: 3, reps: 5, inc: 2.5, start: 25, barWarmup: true },
   bench: { name: 'Bänkpress', sets: 3, reps: 5, inc: 2.5, start: 35, barWarmup: true },
   deadlift: { name: 'Marklyft', sets: 1, reps: 5, inc: 5, start: 60, barWarmup: false },
   powerclean: { name: 'Frivändning', sets: 5, reps: 3, inc: 2.5, start: 30, barWarmup: true },

@@ -487,7 +487,7 @@ const actions = {
   async export() {
     const d = new Date();
     const stamp = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-    const res = await saveFile(`starting-strength-${stamp}.json`, exportText(state));
+    const res = await saveFile(`pebs-liftlog-${stamp}.json`, exportText(state));
     if (res === 'cancelled') return;
     state.meta.lastBackupAt = Date.now();
     state.meta.lastBackupCount = state.history.length;

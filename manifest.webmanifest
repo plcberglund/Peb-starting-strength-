@@ -1,6 +1,6 @@
 {
-  "name": "Lyftlogg",
-  "short_name": "Lyftlogg",
+  "name": "Pebs Liftlog",
+  "short_name": "Pebs Liftlog",
   "description": "Logg för Starting Strength-programmet, tre pass i veckan.",
   "lang": "sv",
   "start_url": "./",

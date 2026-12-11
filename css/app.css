@@ -1,4 +1,4 @@
-/* Lyftlogg. Mörkt tema, stora tryckytor, byggt för en hand i gymmet. */
+/* Pebs Liftlog. Mörkt tema, stora tryckytor, byggt för en hand i gymmet. */
 
 :root {
   color-scheme: dark;
@@ -607,6 +607,7 @@ i.na {
 .warm-row .muted {
   text-align: right;
   font-size: 13px;
+  white-space: nowrap;
 }
 
 .check {
@@ -1444,7 +1445,35 @@ textarea {
   box-shadow: 0 8px 30px rgb(0 0 0 / 0.5);
 }
 
+/* Smala skärmar: långa namn som Militärpress får egen rad ovanför plus och minus. */
+@media (max-width: 379px) {
+  .start-row {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+  .start-row > div:first-child {
+    flex-direction: row;
+    align-items: baseline;
+    gap: 10px;
+  }
+  .start-row .stepper {
+    justify-content: space-between;
+  }
+  .start-row + .start-row {
+    border-top: 1px solid var(--line);
+    padding-top: 14px;
+  }
+}
+
 @media (max-width: 359px) {
+  .warm-row {
+    grid-template-columns: 26px 74px 58px 1fr;
+    gap: 6px;
+  }
+  .warm-row .muted {
+    font-size: 12px;
+  }
   .view {
     padding-left: 12px;
     padding-right: 12px;

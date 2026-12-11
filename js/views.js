@@ -138,7 +138,7 @@ function onboarding(state) {
     .join('');
 
   return `<header class="hero">
-      <div class="eyebrow">Lyftlogg · Starting Strength</div>
+      <div class="eyebrow">Pebs Liftlog</div>
       <h1>Vad börjar du på?</h1>
       <p class="lead">Välj en vikt du klarar med god marginal. Den höjs efter varje pass där du får alla set.</p>
     </header>
@@ -533,7 +533,7 @@ function settings(state, ui) {
     <section class="card">
       <h3>Program</h3>
       <div class="field"><label>Fas</label>${seg('phase', [[1, 'Fas 1'], [2, 'Fas 2'], [3, 'Fas 3']], st.phase)}
-        <p class="hint">${PHASE_INFO[st.phase]} Knäböj varje pass, press och bänk varannan gång.</p></div>
+        <p class="hint">${PHASE_INFO[st.phase]} Knäböj varje pass, militärpress och bänkpress varannan gång.</p></div>
       ${
         st.phase > 1
           ? `<div class="field"><label>Frivändning eller rodd</label>${seg('pullAlt', [['powerclean', 'Frivändning'], ['row', 'Rodd']], st.pullAlt)}
@@ -552,7 +552,7 @@ function settings(state, ui) {
       <h3>Utrustning</h3>
       <div class="field"><label>Stången väger</label>${seg('barKg', [[20, '20 kg'], [15, '15 kg'], [10, '10 kg']], st.barKg)}</div>
       <div class="field"><label>Skivor som finns i gymmet</label><div class="chips wrap">${plates}</div>
-        <p class="hint">Minsta höjning blir ${kg(minJump(st.plates))} kg. Pressen brukar behöva skivor på 0,5 kg för att fortsätta uppåt.</p></div>
+        <p class="hint">Minsta höjning blir ${kg(minJump(st.plates))} kg. Militärpressen brukar behöva skivor på 0,5 kg för att fortsätta uppåt.</p></div>
     </section>
 
     <section class="card">

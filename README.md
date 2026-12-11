@@ -1,4 +1,4 @@
-# Lyftlogg
+# Pebs Liftlog
 
 En liten webbapp för att logga tre pass i veckan enligt Starting Strength-programmet. Byggd för mobilen: öppna dagens pass, bocka av seten, klart. Vikten från förra passet följer med och höjs av sig själv när alla set gick.
 
