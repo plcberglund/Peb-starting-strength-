@@ -1,0 +1,11 @@
+{
+  "name": "lyftlogg",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Logg för Starting Strength-programmet. Rena filer, inget byggsteg.",
+  "scripts": {
+    "start": "python3 -m http.server 8080",
+    "test": "node --test"
+  }
+}
