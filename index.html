@@ -14,8 +14,24 @@
     <link rel="icon" href="icons/icon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="icons/apple-touch-icon.png" />
     <link rel="stylesheet" href="css/app.css" />
+    <script>
+      // Ingen startanimation mitt i ett pass. Mobilen kan ladda om appen när den legat i bakgrunden.
+      try {
+        if (JSON.parse(localStorage.getItem('peb-ss:state') || '{}').active) document.documentElement.classList.add('no-splash');
+      } catch (e) {}
+    </script>
   </head>
   <body>
+    <div id="splash" aria-hidden="true">
+      <svg viewBox="76 136 360 240">
+        <rect class="sp-bar" x="96" y="244" width="320" height="24" rx="8" />
+        <rect class="sp-in sp-l" x="188" y="188" width="28" height="136" rx="10" />
+        <rect class="sp-in sp-r" x="296" y="188" width="28" height="136" rx="10" />
+        <rect class="sp-out sp-l" x="136" y="156" width="40" height="200" rx="12" />
+        <rect class="sp-out sp-r" x="336" y="156" width="40" height="200" rx="12" />
+      </svg>
+      <div class="sp-name">Pebs Liftlog</div>
+    </div>
     <div id="app"></div>
     <div id="sheet-root"></div>
     <div id="toast" role="status" hidden></div>

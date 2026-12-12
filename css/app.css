@@ -1489,6 +1489,100 @@ textarea {
   }
 }
 
+/* ---------- Startanimation ---------- */
+/* Stången dras ut, skivorna åker på, namnet tonar fram. Ren CSS, klar på en dryg sekund. */
+
+#splash {
+  position: fixed;
+  inset: 0;
+  z-index: 100;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 22px;
+  background: var(--bg);
+  animation: sp-leave 0.3s ease-in 1.15s forwards;
+}
+
+.no-splash #splash {
+  display: none;
+}
+
+#splash svg {
+  width: min(56vw, 240px);
+  height: auto;
+  overflow: visible;
+}
+
+#splash rect {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.sp-bar {
+  fill: #9ca3af;
+  animation: sp-bar 0.35s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.sp-in {
+  fill: var(--text);
+  animation: sp-plate 0.32s cubic-bezier(0.3, 1.5, 0.5, 1) 0.22s both;
+}
+
+.sp-out {
+  fill: var(--accent);
+  animation: sp-plate 0.32s cubic-bezier(0.3, 1.5, 0.5, 1) 0.4s both;
+}
+
+.sp-l {
+  --from: -90px;
+}
+
+.sp-r {
+  --from: 90px;
+}
+
+.sp-name {
+  font-size: 26px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  animation: sp-name 0.35s ease-out 0.62s both;
+}
+
+@keyframes sp-bar {
+  from {
+    transform: scaleX(0);
+  }
+}
+
+@keyframes sp-plate {
+  from {
+    transform: translateX(var(--from));
+    opacity: 0;
+  }
+}
+
+@keyframes sp-name {
+  from {
+    transform: translateY(10px);
+    opacity: 0;
+  }
+}
+
+@keyframes sp-leave {
+  to {
+    opacity: 0;
+    visibility: hidden;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #splash {
+    display: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
