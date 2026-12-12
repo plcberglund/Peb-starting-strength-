@@ -1,5 +1,5 @@
 // Programmets regler. Ren logik utan DOM, så att den går att testa i Node.
-// Siffrorna kommer från temp/.../research.md.
+// Siffrorna bygger på Starting Strength-programmet och går till stor del att ändra i appens inställningar.
 
 export const LIFTS = {
   squat: { name: 'Knäböj', sets: 3, reps: 5, inc: 2.5, start: 40, barWarmup: true },
