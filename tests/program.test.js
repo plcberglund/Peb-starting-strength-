@@ -205,3 +205,38 @@ test('sammanlagt lyft räknar arbetsseten, inte chins eller ologgade set', async
   assert.equal(totalLifted(history), 1500 + 360 + 600 + 1537.5);
   assert.equal(totalLifted([]), 0);
 });
+
+test('milstolpar firas en gång var, den högsta som är nådd', async () => {
+  const { milestoneToCelebrate } = await import('../js/program.js');
+  assert.equal(milestoneToCelebrate(9, 0), null);
+  assert.equal(milestoneToCelebrate(10, 0), 10);
+  assert.equal(milestoneToCelebrate(11, 10), null);
+  assert.equal(milestoneToCelebrate(25, 10), 25);
+  assert.equal(milestoneToCelebrate(50, 25), 50);
+  assert.equal(milestoneToCelebrate(100, 50), 100);
+  assert.equal(milestoneToCelebrate(101, 100), null);
+  // tar han bort ett pass och loggar om det firas det inte igen
+  assert.equal(milestoneToCelebrate(25, 25), null);
+  // en gammal logg på 30 pass får 25, inte 10 och 25 efter varandra
+  assert.equal(milestoneToCelebrate(31, 0), 25);
+});
+
+test('siffror till firandet', async () => {
+  const { liftStats } = await import('../js/program.js');
+  const history = [
+    { startedAt: 0, endedAt: 3600000, exercises: [ex('squat', 100, [5, 5, 5]), ex('deadlift', 140, [null]), ex('chinup', 0, [8, 6, 5], 0)] },
+    { startedAt: 0, endedAt: null, exercises: [ex('press', 40, [5, 4, 0]), ex('deadlift', 120, [5])] },
+  ];
+  const s = liftStats(history);
+  assert.equal(s.reps, 15 + 9 + 5);
+  assert.deepEqual(s.heaviest, { lift: 'deadlift', weight: 120 }, 'ett lyft utan loggade reps räknas inte som tyngst');
+  assert.equal(s.ms, 3600000);
+  assert.equal(s.kg, 1500 + 360 + 600);
+  assert.deepEqual(liftStats([]), { kg: 0, reps: 0, heaviest: null, ms: 0 });
+});
+
+test('gammal flagga för tio pass följer med till den nya', () => {
+  assert.equal(normalize({ meta: { party10: true } }).meta.celebrated, 10);
+  assert.equal(normalize({ meta: { celebrated: 50, party10: true } }).meta.celebrated, 50);
+  assert.equal(normalize({ meta: {} }).meta.celebrated, 0);
+});

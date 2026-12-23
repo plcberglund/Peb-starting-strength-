@@ -1,4 +1,4 @@
-// Konfetti över hela skärmen. Används när tio pass är loggade.
+// Konfetti över hela skärmen. Används när en milstolpe är nådd.
 
 const COLORS = ['#f08a3c', '#3ecf8e', '#f3f4f6', '#5b9cf5', '#f2777a'];
 const DURATION = 4200;
@@ -10,7 +10,8 @@ export function stopConfetti() {
   stop = null;
 }
 
-export function startConfetti() {
+/** scale över 1 ger mer konfetti, för de större milstolparna. */
+export function startConfetti(scale = 1) {
   stopConfetti();
   if (window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
   const canvas = document.createElement('canvas');
@@ -28,7 +29,7 @@ export function startConfetti() {
   // Två salvor nerifrån hörnen plus ett regn uppifrån.
   const bits = [];
   const burst = (x, dir) => {
-    for (let i = 0; i < 70; i++) {
+    for (let i = 0; i < 70 * scale; i++) {
       const angle = -Math.PI / 2 + dir * (0.15 + Math.random() * 0.75);
       const speed = 9 + Math.random() * 11;
       bits.push({ x, y: h + 10, vx: Math.cos(angle) * speed, vy: Math.sin(angle) * speed, delay: Math.random() * 180 });
@@ -36,7 +37,7 @@ export function startConfetti() {
   };
   burst(0, 1);
   burst(w, -1);
-  for (let i = 0; i < 60; i++) {
+  for (let i = 0; i < 60 * scale; i++) {
     bits.push({ x: Math.random() * w, y: -20 - Math.random() * h * 0.5, vx: (Math.random() - 0.5) * 2, vy: 2 + Math.random() * 3, delay: 300 + Math.random() * 900 });
   }
   for (const b of bits) {

@@ -66,15 +66,16 @@ export function beep() {
   }
 }
 
-/** Liten fanfar: fyra toner uppåt. */
-export function fanfare() {
+/** Liten fanfar: fyra toner uppåt. Den stora varianten tar en sväng till. */
+export function fanfare(big = false) {
   if (!ctx || ctx.state !== 'running') return;
   const t0 = ctx.currentTime + 0.05;
-  [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
+  const notes = big ? [523.25, 659.25, 783.99, 1046.5, 783.99, 1046.5, 1318.5] : [523.25, 659.25, 783.99, 1046.5];
+  notes.forEach((freq, i) => {
     const osc = ctx.createOscillator();
     const gain = ctx.createGain();
     const t = t0 + i * 0.13;
-    const len = i === 3 ? 0.6 : 0.16;
+    const len = i === notes.length - 1 ? 0.7 : 0.16;
     osc.type = 'triangle';
     osc.frequency.value = freq;
     gain.gain.setValueAtTime(0.0001, t);

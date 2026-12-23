@@ -49,7 +49,7 @@ js/program.js         programmets regler: pass, höjningar, uppvärmning, skivor
 js/store.js           lagring, export och import
 js/device.js          skärmlås, ljud, dela fil
 js/chart.js           kurvan under Utveckling
-js/confetti.js        konfettin när tio pass är loggade
+js/confetti.js        konfettin vid 10, 25, 50 och 100 pass
 js/util.js            formatering av vikter och datum
 tests/                tester av program.js och store.js
 ```

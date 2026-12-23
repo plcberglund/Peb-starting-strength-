@@ -12,8 +12,7 @@ import {
   incrementOptions,
   minJump,
   breakDrop,
-  totalLifted,
-  MILESTONE,
+  liftStats,
 } from './program.js';
 import { esc, kg, signed, mmss, fmtDay, fmtMonth, fmtShort, daysBetween, weekStart, relDay } from './util.js';
 import { ALL_PLATES } from './store.js';
@@ -105,25 +104,64 @@ export function renderApp(state, ui) {
       </button>`,
   ).join('');
 
-  return `<main class="view${rest ? ' has-rest' : ''}" data-view="${key}">${body}</main>${rest}<nav class="tabs">${tabs}</nav>${ui.party ? party(state) : ''}`;
+  return `<main class="view${rest ? ' has-rest' : ''}" data-view="${key}">${body}</main>${rest}<nav class="tabs">${tabs}</nav>${ui.party ? party(state, ui.party) : ''}`;
 }
 
-// ---------- Överraskningen efter tio pass ----------
+// ---------- Firandet vid 10, 25, 50 och 100 pass ----------
 
-function party(state) {
-  const total = totalLifted(state.history);
-  const tons = total / 1000;
-  const amount = tons >= 1 ? `${tons.toFixed(1).replace('.', ',')} ton` : `${kg(Math.round(total))} kg`;
+const PARTY = {
+  10: {
+    title: 'Tio pass, Peb!',
+    lead: () => 'De flesta lägger av långt innan hit. Det gjorde inte du.',
+    next: 'Vidare mot 25',
+  },
+  25: {
+    title: '25 pass, Peb!',
+    lead: (span) => `${span} sedan första passet. Det här är en vana nu, inget försök.`,
+    next: 'Vidare mot 50',
+  },
+  50: {
+    title: 'Femtio pass, Peb!',
+    lead: (span) => `Femtio gånger under stången på ${span.toLowerCase()}. Kolla kurvan en gång till, den är din.`,
+    next: 'Vidare mot 100',
+  },
+  100: {
+    title: 'Hundra pass, Peb!',
+    lead: (span) => `Hundra gånger valde du gymmet före soffan. ${span} av ren envishet.`,
+    next: 'Fortsätt lyfta',
+  },
+};
+
+const thousands = new Intl.NumberFormat('sv-SE');
+
+/** Jämförelse som växer med vikten: bilar, elefanter, blåvalar. */
+function likeText(tons) {
+  const whales = tons / 150;
+  if (whales >= 0.8) return whales < 1.5 ? ' Det är ungefär en blåval.' : ` Det är ungefär ${Math.round(whales)} blåvalar.`;
   const elephants = Math.round(tons / 5);
+  if (elephants >= 2) return ` Det är ungefär ${elephants} elefanter.`;
+  if (elephants === 1) return ' Det är ungefär en elefant.';
   const cars = Math.round(tons / 1.5);
-  const like =
-    elephants >= 2
-      ? ` Det är ungefär ${elephants} elefanter.`
-      : elephants === 1
-        ? ' Det är ungefär en elefant.'
-        : cars >= 2
-          ? ` Det är ungefär ${cars} personbilar.`
-          : '';
+  return cars >= 2 ? ` Det är ungefär ${cars} personbilar.` : '';
+}
+
+function party(state, m) {
+  const text = PARTY[m] ?? PARTY[10];
+  const stats = liftStats(state.history);
+  const tons = stats.kg / 1000;
+  const amount = tons >= 1 ? `${tons.toFixed(1).replace('.', ',')} ton` : `${kg(Math.round(stats.kg))} kg`;
+
+  const first = state.history[0];
+  const days = first ? daysBetween(first.startedAt, Date.now()) : 0;
+  const span = days >= 14 ? `${Math.round(days / 7)} veckor` : `${Math.max(1, days)} dagar`;
+
+  // Varje milstolpe lägger till en ny siffra.
+  const tiles = [];
+  if (m >= 25 && stats.heaviest) {
+    tiles.push(`<div><b>${kg(stats.heaviest.weight)} kg</b><span>tyngsta lyftet, ${LIFTS[stats.heaviest.lift].name.toLowerCase()}</span></div>`);
+  }
+  if (m >= 50) tiles.push(`<div><b>${thousands.format(stats.reps)}</b><span>reps i arbetsseten</span></div>`);
+  if (m >= 100 && stats.ms >= 3600000) tiles.push(`<div><b>${Math.round(stats.ms / 3600000)} timmar</b><span>i gymmet</span></div>`);
 
   const gains = Object.keys(LIFTS)
     .filter((id) => !LIFTS[id].bodyweight)
@@ -135,15 +173,18 @@ function party(state) {
     .map((x) => `<li><span>${LIFTS[x.id].name}</span><b>${signed(x.diff)} kg</b></li>`)
     .join('');
 
-  return `<div class="party" role="dialog" aria-modal="true" aria-label="${MILESTONE} pass loggade">
-    <div class="party-box">
-      <div class="party-num">${MILESTONE}</div>
-      <h2>Tio pass, Peb!</h2>
-      <p class="party-lead">De flesta lägger av långt innan hit. Det gjorde inte du.</p>
-      <div class="party-fact"><b>${amount}</b><span>har du lyft sammanlagt.${like}</span></div>
-      ${gains ? `<ul class="party-gains">${gains}</ul>` : ''}
-      <button type="button" class="btn primary big" data-act="party-done">Vidare mot tjugo</button>
+  return `<div class="party" role="dialog" aria-modal="true" aria-label="${m} pass loggade">
+    <div class="party-scroll">
+      <div class="party-box">
+        <div class="party-num${m >= 100 ? ' wide' : ''}">${m}</div>
+        <h2>${text.title}</h2>
+        <p class="party-lead">${text.lead(span)}</p>
+        <div class="party-fact"><b>${amount}</b><span>har du lyft sammanlagt.${likeText(tons)}</span></div>
+        ${tiles.length ? `<div class="party-tiles">${tiles.join('')}</div>` : ''}
+        ${gains ? `<ul class="party-gains">${gains}</ul>` : ''}
+      </div>
     </div>
+    <div class="party-foot"><button type="button" class="btn primary big" data-act="party-done">${text.next}</button></div>
   </div>`;
 }
 

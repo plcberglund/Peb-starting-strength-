@@ -238,7 +238,30 @@ export function nextForLift(liftState, ex, settings) {
 }
 
 /** Antal loggade pass som firas. */
-export const MILESTONE = 10;
+export const MILESTONES = [10, 25, 50, 100];
+
+/** Högsta milstolpen som är nådd men inte firad. null om det inte finns någon. */
+export function milestoneToCelebrate(count, celebrated) {
+  const reached = MILESTONES.filter((m) => m <= count && m > celebrated);
+  return reached.length ? reached[reached.length - 1] : null;
+}
+
+/** Siffror till firandet: antal reps, tyngsta lyftet och tid i gymmet. */
+export function liftStats(history) {
+  let reps = 0;
+  let ms = 0;
+  let heaviest = null;
+  for (const w of history) {
+    if (w.endedAt) ms += Math.max(0, w.endedAt - w.startedAt);
+    for (const ex of w.exercises) {
+      if (LIFTS[ex.lift]?.bodyweight) continue;
+      const done = ex.sets.reduce((sum, r) => sum + (r ?? 0), 0);
+      reps += done;
+      if (done > 0 && (!heaviest || ex.weight > heaviest.weight)) heaviest = { lift: ex.lift, weight: ex.weight };
+    }
+  }
+  return { kg: totalLifted(history), reps, heaviest, ms };
+}
 
 /** Allt som lyfts i arbetsseten, i kg. Uppvärmning och chins räknas inte. */
 export function totalLifted(history) {

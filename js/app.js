@@ -14,7 +14,7 @@ import {
   incrementOptions,
   dropWeight,
   liftsInProgram,
-  MILESTONE,
+  milestoneToCelebrate,
 } from './program.js';
 import { renderApp, renderSheet, seriesFor, warmOpenDefault } from './views.js';
 import { buildChart } from './chart.js';
@@ -31,7 +31,7 @@ const ui = {
   histOpen: null,
   chartLift: 'squat',
   warmOpen: {},
-  party: false,
+  party: null,
   persisted: false,
   pendingImport: null,
 };
@@ -414,21 +414,21 @@ const actions = {
     state.active = null;
     ui.sheet = null;
     ui.summary = { id: a.id, items, minutes: tooLong ? null : Math.max(1, Math.round((now - a.startedAt) / 60000)) };
-    // Överraskningen visas en enda gång, när det tionde passet är loggat.
-    const celebrate = state.history.length >= MILESTONE && !state.meta.party10;
-    if (celebrate) {
-      state.meta.party10 = true;
-      ui.party = true;
+    // Firas en gång per milstolpe: 10, 25, 50 och 100 pass.
+    const m = milestoneToCelebrate(state.history.length, state.meta.celebrated);
+    if (m) {
+      state.meta.celebrated = m;
+      ui.party = m;
     }
     commit();
-    if (celebrate) {
-      startConfetti();
-      if (state.settings.sound) fanfare();
+    if (m) {
+      startConfetti(m >= 100 ? 2 : m >= 50 ? 1.5 : m >= 25 ? 1.25 : 1);
+      if (state.settings.sound) fanfare(m >= 50);
       vibrate([60, 60, 60, 60, 240]);
     }
   },
   'party-done'() {
-    ui.party = false;
+    ui.party = null;
     stopConfetti();
     render();
   },
