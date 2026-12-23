@@ -1,7 +1,8 @@
 // Gör att appen startar utan nät. Filerna serveras från cachen direkt
-// och hämtas samtidigt på nytt i bakgrunden, så en ny version syns vid nästa start.
+// och hämtas samtidigt på nytt i bakgrunden. När den här filen ändras installeras
+// en ny version, och appen laddar då om sig själv (se slutet av js/app.js).
 
-const CACHE = 'peb-ss-v5';
+const CACHE = 'peb-ss-v6';
 
 const ASSETS = [
   './',
@@ -27,7 +28,8 @@ self.addEventListener('install', (event) => {
   event.waitUntil(
     caches
       .open(CACHE)
-      .then((cache) => cache.addAll(ASSETS))
+      // cache: 'reload' går förbi webbläsarens egen cache, så att alla filer är från samma version.
+      .then((cache) => cache.addAll(ASSETS.map((url) => new Request(url, { cache: 'reload' }))))
       .then(() => self.skipWaiting()),
   );
 });

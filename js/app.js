@@ -62,6 +62,7 @@ function render() {
   keepAwake(!!state.active && state.settings.keepAwake);
   bindChart();
   tick();
+  reloadIfUpdated();
 }
 
 function commit() {
@@ -676,7 +677,37 @@ function bindChart() {
   });
 }
 
+// ---------- Ny version ----------
+
+// När en ny version har installerats laddar appen om sig själv, så att den syns direkt
+// och inte först nästa gång appen öppnas. Det väntar tills det inte stör: inte mitt i
+// ett pass (ljudet till vilotimern skulle tystna), och inte medan en ruta eller
+// sammanfattningen visas.
+let updateReady = false;
+let reloading = false;
+
+function reloadIfUpdated() {
+  if (!updateReady || reloading) return;
+  if (!state.onboarded || state.active || ui.sheet || ui.summary || ui.party || ui.pendingImport) return;
+  reloading = true;
+  try {
+    // Kommer ihåg fliken och hoppar över startanimationen efter omladdningen.
+    sessionStorage.setItem('peb-ss:reload', ui.tab);
+  } catch {
+    /* laddar om ändå */
+  }
+  location.reload();
+}
+
 // ---------- Start ----------
+
+try {
+  const tab = sessionStorage.getItem('peb-ss:reload');
+  sessionStorage.removeItem('peb-ss:reload');
+  if (['train', 'history', 'progress', 'settings'].includes(tab)) ui.tab = tab;
+} catch {
+  /* börjar på första fliken */
+}
 
 render();
 
@@ -688,6 +719,14 @@ if (state.onboarded) {
 }
 
 if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+  // Första gången appen öppnas finns ingen tidigare version att byta från. Då behövs ingen omladdning.
+  const hadVersion = !!navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener('controllerchange', () => {
+    if (!hadVersion) return;
+    updateReady = true;
+    reloadIfUpdated();
+  });
+  document.addEventListener('visibilitychange', reloadIfUpdated);
   window.addEventListener('load', () => {
     navigator.serviceWorker.register('./sw.js').catch(() => {});
   });

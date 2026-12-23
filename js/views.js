@@ -19,7 +19,7 @@ import { ALL_PLATES } from './store.js';
 import { buildChart } from './chart.js';
 import { isStandalone, isIOS, wakeLockSupported } from './device.js';
 
-export const VERSION = '1.1.1';
+export const VERSION = '1.2.0';
 
 // ---------- Små byggstenar ----------
 
