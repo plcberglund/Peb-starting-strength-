@@ -42,6 +42,7 @@ export function defaultState() {
       breakHandledFor: null,
       phaseHintAfter: 0,
       phaseSince: 0,
+      party10: false,
     },
   };
 }
@@ -127,6 +128,7 @@ export function normalize(raw) {
   s.meta.breakHandledFor = typeof rm.breakHandledFor === 'string' ? rm.breakHandledFor : null;
   s.meta.phaseHintAfter = Math.max(0, Math.round(num(rm.phaseHintAfter, 0)));
   s.meta.phaseSince = Math.max(0, Math.round(num(rm.phaseSince, 0)));
+  s.meta.party10 = !!rm.party10;
   return s;
 }
 

@@ -237,6 +237,21 @@ export function nextForLift(liftState, ex, settings) {
   return { result: 'repeat', weight: ex.weight, fails: fails + 1 };
 }
 
+/** Antal loggade pass som firas. */
+export const MILESTONE = 10;
+
+/** Allt som lyfts i arbetsseten, i kg. Uppvärmning och chins räknas inte. */
+export function totalLifted(history) {
+  let kg = 0;
+  for (const w of history) {
+    for (const ex of w.exercises) {
+      if (LIFTS[ex.lift]?.bodyweight) continue;
+      kg += ex.weight * ex.sets.reduce((sum, reps) => sum + (reps ?? 0), 0);
+    }
+  }
+  return r2(kg);
+}
+
 /** Föreslagen sänkning efter ett uppehåll, i procent. 0 betyder ingen. */
 export function breakDrop(days) {
   if (days >= 31) return 30;

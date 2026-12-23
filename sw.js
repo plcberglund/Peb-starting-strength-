@@ -1,7 +1,7 @@
 // Gör att appen startar utan nät. Filerna serveras från cachen direkt
 // och hämtas samtidigt på nytt i bakgrunden, så en ny version syns vid nästa start.
 
-const CACHE = 'peb-ss-v1';
+const CACHE = 'peb-ss-v2';
 
 const ASSETS = [
   './',
@@ -14,6 +14,7 @@ const ASSETS = [
   './js/store.js',
   './js/device.js',
   './js/chart.js',
+  './js/confetti.js',
   './js/util.js',
   './icons/icon.svg',
   './icons/icon-192.png',

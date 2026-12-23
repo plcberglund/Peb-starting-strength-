@@ -195,3 +195,13 @@ test('skräp i en importfil rensas bort eller avvisas', () => {
   assert.equal(s.history.length, 1);
   assert.deepEqual(s.history[0].exercises[0].sets, [5, 0, null]);
 });
+
+test('sammanlagt lyft räknar arbetsseten, inte chins eller ologgade set', async () => {
+  const { totalLifted } = await import('../js/program.js');
+  const history = [
+    { exercises: [ex('squat', 100, [5, 5, 5]), ex('press', 40, [5, 4, null]), ex('deadlift', 120, [5]), ex('chinup', 0, [8, 6, 5], 0)] },
+    { exercises: [ex('squat', 102.5, [5, 5, 5])] },
+  ];
+  assert.equal(totalLifted(history), 1500 + 360 + 600 + 1537.5);
+  assert.equal(totalLifted([]), 0);
+});

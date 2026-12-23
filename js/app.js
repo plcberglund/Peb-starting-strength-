@@ -14,10 +14,12 @@ import {
   incrementOptions,
   dropWeight,
   liftsInProgram,
+  MILESTONE,
 } from './program.js';
 import { renderApp, renderSheet, seriesFor, warmOpenDefault } from './views.js';
 import { buildChart } from './chart.js';
-import { keepAwake, primeAudio, beep, vibrate, askPersist, saveFile } from './device.js';
+import { keepAwake, primeAudio, beep, fanfare, vibrate, askPersist, saveFile } from './device.js';
+import { startConfetti, stopConfetti } from './confetti.js';
 import { mmss, uid, kg, fmtDay, fmtShort } from './util.js';
 
 let state = load();
@@ -29,6 +31,7 @@ const ui = {
   histOpen: null,
   chartLift: 'squat',
   warmOpen: {},
+  party: false,
   persisted: false,
   pendingImport: null,
 };
@@ -411,7 +414,23 @@ const actions = {
     state.active = null;
     ui.sheet = null;
     ui.summary = { id: a.id, items, minutes: tooLong ? null : Math.max(1, Math.round((now - a.startedAt) / 60000)) };
+    // Överraskningen visas en enda gång, när det tionde passet är loggat.
+    const celebrate = state.history.length >= MILESTONE && !state.meta.party10;
+    if (celebrate) {
+      state.meta.party10 = true;
+      ui.party = true;
+    }
     commit();
+    if (celebrate) {
+      startConfetti();
+      if (state.settings.sound) fanfare();
+      vibrate([60, 60, 60, 60, 240]);
+    }
+  },
+  'party-done'() {
+    ui.party = false;
+    stopConfetti();
+    render();
   },
   'summary-done'() {
     ui.summary = null;

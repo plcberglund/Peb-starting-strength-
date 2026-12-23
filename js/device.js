@@ -66,6 +66,26 @@ export function beep() {
   }
 }
 
+/** Liten fanfar: fyra toner uppåt. */
+export function fanfare() {
+  if (!ctx || ctx.state !== 'running') return;
+  const t0 = ctx.currentTime + 0.05;
+  [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
+    const osc = ctx.createOscillator();
+    const gain = ctx.createGain();
+    const t = t0 + i * 0.13;
+    const len = i === 3 ? 0.6 : 0.16;
+    osc.type = 'triangle';
+    osc.frequency.value = freq;
+    gain.gain.setValueAtTime(0.0001, t);
+    gain.gain.exponentialRampToValueAtTime(0.45, t + 0.02);
+    gain.gain.exponentialRampToValueAtTime(0.0001, t + len);
+    osc.connect(gain).connect(ctx.destination);
+    osc.start(t);
+    osc.stop(t + len + 0.02);
+  });
+}
+
 /** Finns inte på iPhone. */
 export function vibrate(pattern) {
   try {

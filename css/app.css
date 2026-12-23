@@ -1489,6 +1489,144 @@ textarea {
   }
 }
 
+/* ---------- Överraskningen efter tio pass ---------- */
+
+.party {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: flex;
+  padding: calc(var(--safe-t) + 20px) 20px calc(var(--safe-b) + 20px);
+  background: rgb(8 9 12 / 0.98);
+  overflow-y: auto;
+  animation: fade 0.25s ease-out;
+}
+
+.party-box {
+  width: 100%;
+  max-width: 420px;
+  margin: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  text-align: center;
+  animation: party-pop 0.5s cubic-bezier(0.2, 1.4, 0.4, 1) both;
+}
+
+.party-num {
+  font-size: 132px;
+  line-height: 0.9;
+  font-weight: 900;
+  letter-spacing: -0.05em;
+  color: var(--accent);
+}
+
+.party h2 {
+  font-size: 32px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  line-height: 1.1;
+}
+
+.party-lead {
+  color: var(--muted);
+  font-size: 17px;
+}
+
+.party-fact {
+  width: 100%;
+  margin-top: 6px;
+  padding: 16px;
+  border-radius: var(--r);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.party-fact b {
+  font-size: 34px;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+.party-fact span {
+  color: var(--muted);
+}
+
+.party-gains {
+  width: 100%;
+  padding: 4px 16px;
+  border-radius: var(--r);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  text-align: left;
+}
+
+.party-gains li {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding: 11px 0;
+}
+
+.party-gains li + li {
+  border-top: 1px solid var(--line);
+}
+
+.party-gains b {
+  font-size: 19px;
+  font-weight: 800;
+  color: var(--good);
+}
+
+.party .btn {
+  width: 100%;
+  margin-top: 8px;
+}
+
+.confetti {
+  position: fixed;
+  inset: 0;
+  z-index: 81;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+
+@media (max-height: 700px) {
+  .party-box {
+    gap: 10px;
+  }
+  .party-num {
+    font-size: 84px;
+  }
+  .party h2 {
+    font-size: 26px;
+  }
+  .party-lead {
+    font-size: 15px;
+  }
+  .party-fact {
+    padding: 12px;
+  }
+  .party-fact b {
+    font-size: 28px;
+  }
+  .party-gains li {
+    padding: 8px 0;
+  }
+}
+
+@keyframes party-pop {
+  from {
+    transform: scale(0.8);
+    opacity: 0;
+  }
+}
+
 /* ---------- Startanimation ---------- */
 /* Stången dras ut, skivorna åker på, namnet tonar fram. Ren CSS, klar på en dryg sekund. */
 

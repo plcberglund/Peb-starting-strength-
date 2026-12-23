@@ -12,6 +12,8 @@ import {
   incrementOptions,
   minJump,
   breakDrop,
+  totalLifted,
+  MILESTONE,
 } from './program.js';
 import { esc, kg, signed, mmss, fmtDay, fmtMonth, fmtShort, daysBetween, weekStart, relDay } from './util.js';
 import { ALL_PLATES } from './store.js';
@@ -103,7 +105,46 @@ export function renderApp(state, ui) {
       </button>`,
   ).join('');
 
-  return `<main class="view${rest ? ' has-rest' : ''}" data-view="${key}">${body}</main>${rest}<nav class="tabs">${tabs}</nav>`;
+  return `<main class="view${rest ? ' has-rest' : ''}" data-view="${key}">${body}</main>${rest}<nav class="tabs">${tabs}</nav>${ui.party ? party(state) : ''}`;
+}
+
+// ---------- Överraskningen efter tio pass ----------
+
+function party(state) {
+  const total = totalLifted(state.history);
+  const tons = total / 1000;
+  const amount = tons >= 1 ? `${tons.toFixed(1).replace('.', ',')} ton` : `${kg(Math.round(total))} kg`;
+  const elephants = Math.round(tons / 5);
+  const cars = Math.round(tons / 1.5);
+  const like =
+    elephants >= 2
+      ? ` Det är ungefär ${elephants} elefanter.`
+      : elephants === 1
+        ? ' Det är ungefär en elefant.'
+        : cars >= 2
+          ? ` Det är ungefär ${cars} personbilar.`
+          : '';
+
+  const gains = Object.keys(LIFTS)
+    .filter((id) => !LIFTS[id].bodyweight)
+    .map((id) => {
+      const pts = seriesFor(state, id);
+      return pts.length > 1 ? { id, diff: Math.round((pts[pts.length - 1].v - pts[0].v) * 100) / 100 } : null;
+    })
+    .filter((x) => x && x.diff > 0)
+    .map((x) => `<li><span>${LIFTS[x.id].name}</span><b>${signed(x.diff)} kg</b></li>`)
+    .join('');
+
+  return `<div class="party" role="dialog" aria-modal="true" aria-label="${MILESTONE} pass loggade">
+    <div class="party-box">
+      <div class="party-num">${MILESTONE}</div>
+      <h2>Tio pass, Peb!</h2>
+      <p class="party-lead">De flesta lägger av långt innan hit. Det gjorde inte du.</p>
+      <div class="party-fact"><b>${amount}</b><span>har du lyft sammanlagt.${like}</span></div>
+      ${gains ? `<ul class="party-gains">${gains}</ul>` : ''}
+      <button type="button" class="btn primary big" data-act="party-done">Vidare mot tjugo</button>
+    </div>
+  </div>`;
 }
 
 function restBar() {
