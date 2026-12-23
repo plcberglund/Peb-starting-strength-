@@ -206,19 +206,20 @@ test('sammanlagt lyft räknar arbetsseten, inte chins eller ologgade set', async
   assert.equal(totalLifted([]), 0);
 });
 
-test('milstolpar firas en gång var, den högsta som är nådd', async () => {
+test('milstolpar firas bara exakt när de nås, en gång var', async () => {
   const { milestoneToCelebrate } = await import('../js/program.js');
   assert.equal(milestoneToCelebrate(9, 0), null);
   assert.equal(milestoneToCelebrate(10, 0), 10);
-  assert.equal(milestoneToCelebrate(11, 10), null);
   assert.equal(milestoneToCelebrate(25, 10), 25);
   assert.equal(milestoneToCelebrate(50, 25), 50);
   assert.equal(milestoneToCelebrate(100, 50), 100);
+  // en milstolpe som redan passerats tas inte igen
+  assert.equal(milestoneToCelebrate(11, 0), null);
+  assert.equal(milestoneToCelebrate(31, 0), null);
   assert.equal(milestoneToCelebrate(101, 100), null);
-  // tar han bort ett pass och loggar om det firas det inte igen
+  // tar han bort ett pass och loggar om det firas det inte en gång till
+  assert.equal(milestoneToCelebrate(10, 10), null);
   assert.equal(milestoneToCelebrate(25, 25), null);
-  // en gammal logg på 30 pass får 25, inte 10 och 25 efter varandra
-  assert.equal(milestoneToCelebrate(31, 0), 25);
 });
 
 test('siffror till firandet', async () => {

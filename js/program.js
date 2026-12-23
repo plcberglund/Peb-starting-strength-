@@ -240,10 +240,12 @@ export function nextForLift(liftState, ex, settings) {
 /** Antal loggade pass som firas. */
 export const MILESTONES = [10, 25, 50, 100];
 
-/** Högsta milstolpen som är nådd men inte firad. null om det inte finns någon. */
+/**
+ * Milstolpen som ska firas när passet som just loggats är nummer count, annars null.
+ * Firas bara exakt på 10, 25, 50 och 100. En milstolpe som passerats tas inte igen.
+ */
 export function milestoneToCelebrate(count, celebrated) {
-  const reached = MILESTONES.filter((m) => m <= count && m > celebrated);
-  return reached.length ? reached[reached.length - 1] : null;
+  return MILESTONES.includes(count) && count > celebrated ? count : null;
 }
 
 /** Siffror till firandet: antal reps, tyngsta lyftet och tid i gymmet. */
