@@ -177,6 +177,12 @@ function confirm(opts) {
   render();
 }
 
+function celebrate(m) {
+  startConfetti(m >= 100 ? 2 : m >= 50 ? 1.5 : m >= 25 ? 1.25 : 1);
+  if (state.settings.sound) fanfare(m >= 50);
+  vibrate([60, 60, 60, 60, 240]);
+}
+
 function logSet(ctx, i, s, value) {
   const ex = exFor(ctx, i);
   const before = ex.sets[s];
@@ -416,21 +422,16 @@ const actions = {
     ui.summary = { id: a.id, items, minutes: tooLong ? null : Math.max(1, Math.round((now - a.startedAt) / 60000)) };
     // Firas en gång per milstolpe: 10, 25, 50 och 100 pass.
     const m = milestoneToCelebrate(state.history.length, state.meta.celebrated);
-    if (m) {
-      state.meta.celebrated = m;
-      ui.party = m;
-    }
+    if (m) ui.party = m;
     commit();
-    if (m) {
-      startConfetti(m >= 100 ? 2 : m >= 50 ? 1.5 : m >= 25 ? 1.25 : 1);
-      if (state.settings.sound) fanfare(m >= 50);
-      vibrate([60, 60, 60, 60, 240]);
-    }
+    if (m) celebrate(m);
   },
   'party-done'() {
+    // Räknas som firat först när han tryckt bort rutan. Stängs appen innan dess kommer den tillbaka.
+    state.meta.celebrated = Math.max(state.meta.celebrated, ui.party ?? 0);
     ui.party = null;
     stopConfetti();
-    render();
+    commit();
   },
   'summary-done'() {
     ui.summary = null;
@@ -676,7 +677,18 @@ function bindChart() {
 
 // ---------- Start ----------
 
+// Ett firande som inte har visats tas igen när appen öppnas. Det händer om passet
+// loggades medan en äldre version av appen var igång, eller om appen stängdes mitt i.
+const missed = state.onboarded && !state.active ? milestoneToCelebrate(state.history.length, state.meta.celebrated) : null;
+if (missed) ui.party = missed;
+
 render();
+
+if (missed) {
+  // Väntar ut startanimationen, annars hinner konfettin ta slut bakom den.
+  const splash = getComputedStyle(document.getElementById('splash')).display !== 'none';
+  setTimeout(() => ui.party && celebrate(missed), splash ? 1300 : 0);
+}
 
 if (state.onboarded) {
   askPersist().then((ok) => {
